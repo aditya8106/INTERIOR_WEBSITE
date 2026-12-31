@@ -565,8 +565,53 @@ async function startServer() {
   if (!isProd) {
     const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        hmr: false,
+        ws: false
+      },
       appType: "spa"
+    });
+    // HMR is disabled behind the preview proxy; serve a minimal client shim
+    // so CSS modules still inject <style> tags without opening a doomed WebSocket.
+    app.get("/@vite/client", (_req, res) => {
+      res.type("application/javascript").send(`
+const sheets = new Map();
+export function updateStyle(id, content) {
+  let el = sheets.get(id);
+  if (!el) {
+    el = document.createElement("style");
+    el.setAttribute("type", "text/css");
+    el.setAttribute("data-vite-dev-id", id);
+    document.head.appendChild(el);
+    sheets.set(id, el);
+  }
+  el.textContent = content;
+}
+export function removeStyle(id) {
+  const el = sheets.get(id);
+  if (el) {
+    el.remove();
+    sheets.delete(id);
+  }
+}
+export function injectQuery(url) { return url; }
+export function createHotContext() {
+  return {
+    data: {},
+    accept() {},
+    acceptExports() {},
+    dispose() {},
+    prune() {},
+    decline() {},
+    invalidate() {},
+    on() {},
+    off() {},
+    send() {}
+  };
+}
+export class ErrorOverlay extends HTMLElement {}
+`);
     });
     app.use(vite.middlewares);
   } else {

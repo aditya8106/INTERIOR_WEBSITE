@@ -3,59 +3,55 @@ import { Link } from "react-router-dom";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { EditorialImage } from "./EditorialImage.jsx";
-const STUDIO_GRID = [
-  {
-    src: "/src/assets/images/project_modern_villa_1798708251437.jpg",
-    alt: "Contemporary luxury villa pavilion opening to courtyard pool",
-    label: "Villa Solenne",
-    meta: "Dubai"
-  },
-  {
-    src: "/src/assets/images/project_sculptural_kitchen_1798708251254.jpg",
-    alt: "Monolithic Calacatta marble kitchen island",
-    label: "Calacatta Kitchen",
-    meta: "Milan"
-  },
-  {
-    src: "/src/assets/images/project_commercial_atelier_1798708253362.jpg",
-    alt: "Executive atelier library and travertine desk",
-    label: "Oak Atelier",
-    meta: "Singapore"
-  },
-  {
-    src: "/src/assets/images/project_minimal_bedroom_1798708251086.jpg",
-    alt: "Minimalist ivory master bedroom suite",
-    label: "Quiet Suite",
-    meta: "Paris"
-  }
-];
+
 function SpatialIntro3D() {
-  const stageRef = useRef(null);
+  const sectionRef = useRef(null);
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
-  const smoothX = useSpring(mouseX, { stiffness: 140, damping: 24, mass: 0.9 });
-  const smoothY = useSpring(mouseY, { stiffness: 140, damping: 24, mass: 0.9 });
-  const rotateY = useTransform(smoothX, [-0.5, 0.5], [-7, 7]);
-  const rotateX = useTransform(smoothY, [-0.5, 0.5], [6, -6]);
+
+  const smoothX = useSpring(mouseX, { stiffness: 120, damping: 22, mass: 0.85 });
+  const smoothY = useSpring(mouseY, { stiffness: 120, damping: 22, mass: 0.85 });
+
+  // Whole-stage 3D tilt driven by cursor position
+  const rotateY = useTransform(smoothX, [-0.5, 0.5], [-10, 10]);
+  const rotateX = useTransform(smoothY, [-0.5, 0.5], [8, -8]);
+
+  // Individual Z-layer parallax offsets for true layered depth
+  const mainX = useTransform(smoothX, [-0.5, 0.5], [-12, 12]);
+  const mainY = useTransform(smoothY, [-0.5, 0.5], [-9, 9]);
+
+  const topRightX = useTransform(smoothX, [-0.5, 0.5], [22, -22]);
+  const topRightY = useTransform(smoothY, [-0.5, 0.5], [16, -16]);
+
+  const bottomLeftX = useTransform(smoothX, [-0.5, 0.5], [30, -30]);
+  const bottomLeftY = useTransform(smoothY, [-0.5, 0.5], [-20, 20]);
+
+  const plaqueX = useTransform(smoothX, [-0.5, 0.5], [-24, 24]);
+  const plaqueY = useTransform(smoothY, [-0.5, 0.5], [-18, 18]);
+
   const handlePointerMove = (e) => {
-    const rect = stageRef.current?.getBoundingClientRect();
+    const rect = sectionRef.current?.getBoundingClientRect();
     if (!rect) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     mouseX.set((e.clientX - rect.left) / rect.width - 0.5);
     mouseY.set((e.clientY - rect.top) / rect.height - 0.5);
   };
+
   const handlePointerLeave = () => {
     mouseX.set(0);
     mouseY.set(0);
   };
-  return <section
-    id="studio-intro"
-    onMouseMove={handlePointerMove}
-    onMouseLeave={handlePointerLeave}
-      className="relative overflow-hidden border-b border-[#EAEAEA] bg-[#FCFBFA] bg-classic-grid py-12 md:py-16"
+
+  return (
+    <section
+      id="studio-intro"
+      ref={sectionRef}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      className="relative overflow-hidden border-b border-[#EAEAEA] bg-[#FCFBFA] bg-classic-grid py-14 md:py-20"
     >
       <div className="relative z-10 mx-auto max-w-[1440px] px-5 md:px-10 lg:px-14">
-        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Compact Editorial Copy Column */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
@@ -109,56 +105,125 @@ function SpatialIntro3D() {
             </div>
           </motion.div>
 
-          {/* Big Classic 2×2 Architectural Image Grid with 3D Pointer Tilt */}
+          {/* 3D Layered Material Perspective Stage (Cursor-Driven Tilt & Depth) */}
           <div
-            ref={stageRef}
             data-cursor="Tilt"
-            className="lg:col-span-8"
-            style={{ perspective: 1600 }}
+            className="relative lg:col-span-8"
+            style={{ perspective: 1500 }}
           >
             <motion.div
               style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-              className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+              className="relative mx-auto aspect-[4/3.35] w-full max-w-[820px] sm:aspect-[16/11.5]"
             >
-              {STUDIO_GRID.map((tile, idx) => (
-                <motion.div
-                  key={tile.label}
-                  initial={{ opacity: 0, y: 18, scale: 0.97 }}
-                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                  whileHover={{ y: -5 }}
-                  viewport={{ once: true, amount: 0.12 }}
-                  transition={{
-                    duration: 0.48,
-                    delay: idx * 0.05,
-                    ease: [0.16, 1, 0.3, 1]
-                  }}
-                  className="classic-frame group border border-[#DEDAD1] bg-white p-2 shadow-[0_18px_45px_-28px_rgba(32,32,32,0.2)] transition-all duration-300 hover:border-[#B89B72] hover:shadow-[0_26px_54px_-24px_rgba(32,32,32,0.28)]"
-                >
-                  <div className="overflow-hidden bg-[#F8F7F4]">
-                    <EditorialImage
-                      src={tile.src}
-                      alt={tile.alt}
-                      containerClassName="aspect-[4/3] w-full"
-                      loading={idx < 2 ? "eager" : "lazy"}
-                      className="transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.09]"
-                    />
-                  </div>
-                  <div className="flex items-baseline justify-between gap-2 px-1.5 pb-1 pt-3">
-                    <p className="font-display text-xl text-[#202020] transition-colors group-hover:text-[#947851]">
-                      {tile.label}
-                    </p>
-                    <p className="text-[11px] tabular-nums tracking-[0.06em] text-[#777777]">
-                      0{idx + 1} · {tile.meta}
-                    </p>
-                  </div>
-                </motion.div>
-              ))}
+              {/* Layer 1: Primary Architectural Study Frame */}
+              <motion.div
+                style={{
+                  x: mainX,
+                  y: mainY,
+                  z: 0
+                }}
+                initial={{ opacity: 0, scale: 0.96 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+                className="absolute left-[10%] top-[12%] z-10 w-[80%] sm:left-[12%] sm:top-[11%] sm:w-[75%]"
+              >
+                <div className="classic-frame border border-[#EAEAEA] bg-white p-2 shadow-[0_32px_72px_-28px_rgba(32,32,32,0.28)] sm:p-2.5 md:p-3">
+                  <EditorialImage
+                    src="/src/assets/images/project_modern_villa_1798708251437.jpg"
+                    alt="Contemporary luxury villa pavilion opening to courtyard pool"
+                    containerClassName="aspect-[4/3] w-full"
+                    loading="eager"
+                    className="transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.03]"
+                  />
+                </div>
+                <p className="mt-1.5 pr-1 text-right text-[11px] tracking-[0.06em] text-[#777777]">
+                  01 / Spatial Study
+                </p>
+              </motion.div>
+
+              {/* Layer 2: Floating Top-Right Frame — Calacatta Pavilion */}
+              <motion.div
+                style={{
+                  x: topRightX,
+                  y: topRightY,
+                  z: 60
+                }}
+                initial={{ opacity: 0, scale: 0.94 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.65, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+                className="absolute right-0 top-0 z-20 w-[38%] sm:top-[1%] sm:w-[33%]"
+              >
+                <div className="classic-frame border border-[#EAEAEA] bg-white p-1.5 shadow-[0_26px_55px_-22px_rgba(32,32,32,0.32)] sm:p-2">
+                  <EditorialImage
+                    src="/src/assets/images/project_sculptural_kitchen_1798708251254.jpg"
+                    alt="Monolithic Calacatta marble kitchen island"
+                    containerClassName="aspect-[4/3] w-full"
+                    loading="eager"
+                    className="transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.04]"
+                  />
+                  <p className="px-1 pb-0.5 pt-2 text-[10px] tracking-[0.04em] text-[#777777] sm:text-[11px]">
+                    Calacatta Pavilion
+                  </p>
+                </div>
+              </motion.div>
+
+              {/* Layer 3: Floating Bottom-Left Frame — Travertine & White Oak */}
+              <motion.div
+                style={{
+                  x: bottomLeftX,
+                  y: bottomLeftY,
+                  z: 80
+                }}
+                initial={{ opacity: 0, scale: 0.94 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.65, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                className="absolute bottom-[4%] left-0 z-30 w-[40%] sm:bottom-[5%] sm:w-[34%]"
+              >
+                <div className="classic-frame border border-[#EAEAEA] bg-white p-1.5 shadow-[0_28px_60px_-22px_rgba(32,32,32,0.34)] sm:p-2">
+                  <EditorialImage
+                    src="/src/assets/images/project_commercial_atelier_1798708253362.jpg"
+                    alt="Executive atelier library and travertine desk"
+                    containerClassName="aspect-[4/3] w-full"
+                    loading="eager"
+                    className="transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.04]"
+                  />
+                  <p className="px-1 pb-0.5 pt-2 text-[10px] tracking-[0.04em] text-[#777777] sm:text-[11px]">
+                    Travertine &amp; White Oak
+                  </p>
+                </div>
+              </motion.div>
+
+              {/* Layer 4: Floating Depth Prompt Plaque */}
+              <motion.div
+                style={{
+                  x: plaqueX,
+                  y: plaqueY,
+                  z: 95
+                }}
+                initial={{ opacity: 0, scale: 0.95 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.6, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                className="absolute bottom-0 right-[2%] z-40 sm:right-[4%]"
+              >
+                <div className="border border-[#EAEAEA] bg-white/95 px-3.5 py-2.5 shadow-[0_22px_48px_-20px_rgba(32,32,32,0.22)] backdrop-blur-sm sm:px-5 sm:py-3.5">
+                  <p className="font-display text-sm leading-tight text-[#202020] sm:text-lg">
+                    Move cursor to explore depth
+                  </p>
+                  <p className="mt-0.5 text-[10px] tracking-[0.05em] text-[#947851] sm:text-[11px]">
+                    Layered Material Perspective
+                  </p>
+                </div>
+              </motion.div>
             </motion.div>
           </div>
         </div>
       </div>
-    </section>;
+    </section>
+  );
 }
-export {
-  SpatialIntro3D
-};
+
+export { SpatialIntro3D };

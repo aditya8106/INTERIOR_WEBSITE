@@ -4,7 +4,8 @@ function EditorialImage({
   alt,
   className = "",
   containerClassName = "",
-  loading = "lazy"
+  loading = "lazy",
+  style
 }) {
   const [failed, setFailed] = useState(false);
   return <div className={`relative overflow-hidden bg-[#F8F7F4] ${containerClassName}`}>
@@ -13,6 +14,7 @@ function EditorialImage({
     alt={alt}
     loading={loading}
     referrerPolicy="no-referrer"
+    style={style}
     onError={() => setFailed(true)}
     className={`h-full w-full object-cover ${className}`}
   /> : <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#F8F7F4] via-[#EFECE6] to-[#E7E1D6] p-8 text-center">
