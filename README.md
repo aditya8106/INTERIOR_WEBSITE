@@ -1,11 +1,64 @@
-<div align="center">
+# Atelier Verre — Luxury Interior Design Studio
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+A full-stack luxury interior design studio website built with **React**, **TypeScript**, **Tailwind CSS**, **Framer Motion**, **GSAP**, a lightweight **Express.js** REST API, and ready-to-run **Supabase** PostgreSQL & Storage SQL migrations.
 
-  <h1>Built with AI Studio</h2>
+## Folder Structure
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+```
+/
+├── supabase/                  # Ready-to-run Supabase SQL scripts
+│   ├── 001_schema.sql         # Tables, indexes, constraints, triggers, RLS policies
+│   ├── 002_storage.sql        # Storage bucket + media RLS policies
+│   ├── 003_seed.sql           # Sample luxury portfolio, services & journal seed
+│   └── README.md              # Step-by-step Supabase setup instructions
+├── server/                    # Lightweight Express backend modules
+│   ├── auth.ts                # Scrypt password hashing, session & Supabase JWT checks
+│   ├── seedData.ts            # Initial editorial seed data
+│   ├── store.ts               # Dual-mode store (Supabase PostgreSQL OR local JSON)
+│   └── validation.ts          # Zod validation schemas & URL safety helpers
+├── server.ts                  # Express server with Vite middleware & REST APIs
+└── src/
+    ├── assets/images/         # Generated bespoke architectural photography
+    ├── components/            # CustomCursor, ParallaxFrame, Navbar, Footer, etc.
+    ├── lib/                   # Typed API client & dynamic SEO metadata hook
+    ├── pages/                 # Home, About, Services, Projects, Detail, Journal, Contact, Admin
+    └── types/                 # Shared TypeScript models
+```
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Quick Start
 
-</div>
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Copy `.env.example` to `.env` (optional for local preview):
+   ```bash
+   cp .env.example .env
+   ```
+3. Run the development server (port 3000):
+   ```bash
+   npm run dev
+   ```
+4. Build for production:
+   ```bash
+   npm run build
+   npm start
+   ```
+
+## Connecting Supabase
+
+Leave `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` blank to run immediately with the built-in lightweight JSON store (`data/atelier-store.json`).
+
+To switch to **Supabase**:
+1. Run `supabase/001_schema.sql`, `supabase/002_storage.sql`, and `supabase/003_seed.sql` in the **Supabase SQL Editor**.
+2. Add your credentials to `.env`:
+   ```env
+   SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+   SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
+   SUPABASE_STORAGE_BUCKET=portfolio-media
+   ```
+3. Restart the server — the backend connects automatically to Supabase PostgreSQL & Storage.
+
+## Admin Dashboard
+
+Visit `/admin` to manage projects, multi-image galleries, services, testimonials, journal articles, and client enquiries. On first run without `ADMIN_PASSCODE` configured, create your studio admin password directly in the setup form.

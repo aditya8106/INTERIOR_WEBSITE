@@ -1,0 +1,6 @@
+{
+  "name": "Atelier Verre",
+  "description": "An international luxury interior design studio specializing in serene architectural residences, private villas, boutique hospitality, and bespoke turnkey interiors.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
