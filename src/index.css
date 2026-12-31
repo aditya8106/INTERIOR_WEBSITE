@@ -28,7 +28,7 @@
   body {
     background-color: #ffffff;
     color: #202020;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -38,6 +38,7 @@
 
   button, a, [role="button"] {
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
   }
 
   :focus-visible {
@@ -48,6 +49,15 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Subtle custom cursor mode on desktop pointer devices */

@@ -77,20 +77,20 @@ function TestimonialsMarquee({ testimonials }) {
   }
         <div
     aria-hidden="true"
-    className="pointer-events-none absolute inset-y-0 left-0 z-10 w-12 bg-gradient-to-r from-[#F8F7F4] to-transparent md:w-24"
+    className="pointer-events-none absolute inset-y-0 left-0 z-10 w-6 bg-gradient-to-r from-[#F8F7F4] to-transparent sm:w-12 md:w-24"
   />
         <div
     aria-hidden="true"
-    className="pointer-events-none absolute inset-y-0 right-0 z-10 w-12 bg-gradient-to-l from-[#F8F7F4] to-transparent md:w-24"
+    className="pointer-events-none absolute inset-y-0 right-0 z-10 w-6 bg-gradient-to-l from-[#F8F7F4] to-transparent sm:w-12 md:w-24"
   />
 
         <div
-    className="animate-review-marquee gap-4 px-2 py-2"
+    className="animate-review-marquee gap-3 px-2 py-2 sm:gap-4"
     style={{ animationPlayState: paused ? "paused" : void 0 }}
   >
           {track.map((item, idx) => <article
     key={`${item.id}-${idx}`}
-    className="classic-frame flex w-[310px] shrink-0 flex-col justify-between border border-[#DEDAD1] bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#B89B72] hover:shadow-[0_20px_42px_-22px_rgba(32,32,32,0.18)] sm:w-[360px] md:w-[400px]"
+    className="classic-frame flex w-[280px] shrink-0 flex-col justify-between border border-[#DEDAD1] bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[#B89B72] hover:shadow-[0_20px_42px_-22px_rgba(32,32,32,0.18)] sm:w-[360px] sm:p-6 md:w-[400px]"
   >
               <div>
                 <div className="flex items-center justify-between gap-2 border-b border-[#EFECE6] pb-3">
@@ -103,7 +103,7 @@ function TestimonialsMarquee({ testimonials }) {
                   </span>
                 </div>
 
-                <blockquote className="mt-4 font-display text-[1.35rem] italic leading-[1.38] text-[#202020]">
+                <blockquote className="mt-4 font-display text-[1.2rem] italic leading-[1.38] text-[#202020] sm:text-[1.35rem]">
                   “{item.feedback}”
                 </blockquote>
               </div>

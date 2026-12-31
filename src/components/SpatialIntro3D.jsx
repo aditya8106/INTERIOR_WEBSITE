@@ -88,27 +88,63 @@ function SpatialIntro3D() {
               ))}
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center gap-5">
+            <div className="mt-6 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-5">
               <Link
                 to="/about"
-                className="group inline-flex items-center gap-2 bg-[#202020] px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#B89B72]"
+                className="group inline-flex min-h-[42px] items-center justify-center gap-2 bg-[#202020] px-4 py-2.5 text-[11px] font-medium uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#B89B72] sm:px-5"
               >
                 About Studio
                 <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
               </Link>
               <a
                 href="#explore-categories"
-                className="text-[11px] uppercase tracking-[0.1em] text-[#777777] transition-colors hover:text-[#202020]"
+                className="inline-flex min-h-[42px] items-center justify-center border border-[#DEDAD1] bg-white px-3 text-[11px] uppercase tracking-[0.1em] text-[#5E5E5E] transition-colors hover:text-[#202020] sm:min-h-0 sm:border-0 sm:bg-transparent sm:px-0 sm:text-[#777777]"
               >
-                Browse Categories →
+                Categories →
               </a>
             </div>
           </motion.div>
 
-          {/* 3D Layered Material Perspective Stage (Cursor-Driven Tilt & Depth) */}
+          {/* Clean Mobile Showcase Stack (zero overlap on touch phones) */}
+          <div className="space-y-2.5 sm:hidden">
+            <div className="border border-[#DEDAD1] bg-white p-1.5 shadow-[0_18px_40px_-28px_rgba(32,32,32,0.22)]">
+              <EditorialImage
+                src="/src/assets/images/project_modern_villa_1798708251437.jpg"
+                alt="Contemporary luxury villa pavilion opening to courtyard pool"
+                containerClassName="aspect-[4/3] w-full"
+                loading="eager"
+              />
+              <div className="flex items-baseline justify-between px-1 pb-0.5 pt-2">
+                <p className="font-display text-lg text-[#202020]">Villa Solenne</p>
+                <p className="text-[10px] tracking-[0.06em] text-[#777777]">01 / Spatial Study</p>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="border border-[#DEDAD1] bg-white p-1.5">
+                <EditorialImage
+                  src="/src/assets/images/project_sculptural_kitchen_1798708251254.jpg"
+                  alt="Monolithic Calacatta marble kitchen island"
+                  containerClassName="aspect-[4/3] w-full"
+                  loading="eager"
+                />
+                <p className="px-1 pb-0.5 pt-1.5 text-[10px] text-[#5E5E5E]">Calacatta Pavilion</p>
+              </div>
+              <div className="border border-[#DEDAD1] bg-white p-1.5">
+                <EditorialImage
+                  src="/src/assets/images/project_commercial_atelier_1798708253362.jpg"
+                  alt="Executive atelier library and travertine desk"
+                  containerClassName="aspect-[4/3] w-full"
+                  loading="eager"
+                />
+                <p className="px-1 pb-0.5 pt-1.5 text-[10px] text-[#5E5E5E]">Travertine &amp; Oak</p>
+              </div>
+            </div>
+          </div>
+
+          {/* 3D Layered Material Perspective Stage (Tablet & Desktop Cursor-Driven Tilt & Depth) */}
           <div
             data-cursor="Tilt"
-            className="relative lg:col-span-8"
+            className="relative hidden sm:block lg:col-span-8"
             style={{ perspective: 1500 }}
           >
             <motion.div

@@ -168,9 +168,9 @@ function ContactPage() {
     /* Structured Left Info Grid */
   }
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1">
-            <div className="border border-[#EAEAEA] bg-[#F8F7F4] p-6 transition-colors duration-300 hover:border-[#B89B72]">
+            <div className="border border-[#EAEAEA] bg-[#F8F7F4] p-5 transition-colors duration-300 hover:border-[#B89B72] sm:p-6">
               <p className="text-[11px] tracking-[0.14em] text-[#947851]">Direct Desk</p>
-              <p className="mt-2 font-display text-2xl text-[#202020]">studio@atelierverre.com</p>
+              <p className="mt-2 break-all font-display text-2xl text-[#202020] sm:break-normal">studio@atelierverre.com</p>
               <p className="mt-1 text-xs tabular-nums text-[#5E5E5E]">+971 4 512 8840</p>
             </div>
             <div className="border border-[#EAEAEA] bg-white p-6 transition-colors duration-300 hover:border-[#B89B72]">
@@ -193,7 +193,7 @@ function ContactPage() {
           {
     /* Enquiry Form Panel */
   }
-          <div className="border border-[#EAEAEA] bg-[#F8F7F4] p-6 md:p-9 lg:col-span-8">
+          <div className="border border-[#EAEAEA] bg-[#F8F7F4] p-4 sm:p-6 md:p-9 lg:col-span-8">
             <div className="border-b border-[#E3E0D8] pb-4">
               <p className="text-[11px] tracking-[0.16em] text-[#947851]">Start a Commission</p>
               <h2 className="mt-1 font-display text-3xl font-normal text-[#202020]">
@@ -209,7 +209,7 @@ function ContactPage() {
                 {errorMsg}
               </div>}
 
-            <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+            <form onSubmit={handleSubmit} className="mt-6 space-y-4 sm:space-y-5">
               <div className="hidden" aria-hidden="true">
                 <input
     type="text"
@@ -220,7 +220,7 @@ function ContactPage() {
   />
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4">
                 <label className="block border border-[#E3E0D8] bg-white px-4 py-2.5 transition-colors focus-within:border-[#B89B72]">
                   <span className="text-[10px] tracking-[0.12em] text-[#777777]">Full Name *</span>
                   <input
@@ -228,7 +228,7 @@ function ContactPage() {
     placeholder="Your name"
     value={form.client_name}
     onChange={(e) => setForm({ ...form, client_name: e.target.value })}
-    className="mt-1 w-full bg-transparent text-sm text-[#202020] focus:outline-none"
+    className="mt-1 w-full bg-transparent text-base text-[#202020] focus:outline-none sm:text-sm"
   />
                 </label>
 
@@ -240,7 +240,7 @@ function ContactPage() {
     placeholder="you@domain.com"
     value={form.email}
     onChange={(e) => setForm({ ...form, email: e.target.value })}
-    className="mt-1 w-full bg-transparent text-sm text-[#202020] focus:outline-none"
+    className="mt-1 w-full bg-transparent text-base text-[#202020] focus:outline-none sm:text-sm"
   />
                 </label>
 
@@ -252,7 +252,7 @@ function ContactPage() {
     placeholder="+971 50 000 0000"
     value={form.phone}
     onChange={(e) => setForm({ ...form, phone: e.target.value })}
-    className="mt-1 w-full bg-transparent text-sm text-[#202020] focus:outline-none"
+    className="mt-1 w-full bg-transparent text-base text-[#202020] focus:outline-none sm:text-sm"
   />
                 </label>
 
@@ -262,7 +262,7 @@ function ContactPage() {
     placeholder="City or neighbourhood"
     value={form.project_location}
     onChange={(e) => setForm({ ...form, project_location: e.target.value })}
-    className="mt-1 w-full bg-transparent text-sm text-[#202020] focus:outline-none"
+    className="mt-1 w-full bg-transparent text-base text-[#202020] focus:outline-none sm:text-sm"
   />
                 </label>
 
@@ -271,7 +271,7 @@ function ContactPage() {
                   <select
     value={form.service_type}
     onChange={(e) => setForm({ ...form, service_type: e.target.value })}
-    className="mt-1 w-full bg-transparent text-sm text-[#202020] focus:outline-none"
+    className="mt-1 w-full bg-transparent text-base text-[#202020] focus:outline-none sm:text-sm"
   >
                     {SERVICE_OPTIONS.map((o) => <option key={o} value={o}>{o}</option>)}
                   </select>
@@ -282,7 +282,7 @@ function ContactPage() {
                   <select
     value={form.project_budget}
     onChange={(e) => setForm({ ...form, project_budget: e.target.value })}
-    className="mt-1 w-full bg-transparent text-sm text-[#202020] focus:outline-none"
+    className="mt-1 w-full bg-transparent text-base text-[#202020] focus:outline-none sm:text-sm"
   >
                     {BUDGET_OPTIONS.map((o) => <option key={o} value={o}>{o}</option>)}
                   </select>
@@ -297,7 +297,7 @@ function ContactPage() {
     placeholder="Tell us about your property, rooms, and desired aesthetic…"
     value={form.message}
     onChange={(e) => setForm({ ...form, message: e.target.value })}
-    className="mt-1 w-full resize-none bg-transparent text-sm text-[#202020] focus:outline-none"
+    className="mt-1 w-full resize-none bg-transparent text-base text-[#202020] focus:outline-none sm:text-sm"
   />
               </label>
 
@@ -305,7 +305,7 @@ function ContactPage() {
     type="submit"
     whileTap={{ scale: 0.98 }}
     disabled={submitting}
-    className="inline-flex items-center gap-2 bg-[#202020] px-7 py-3.5 text-xs font-medium tracking-[0.12em] text-white transition-colors hover:bg-[#B89B72] disabled:opacity-60"
+    className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 bg-[#202020] px-7 py-3.5 text-xs font-medium tracking-[0.12em] text-white transition-colors hover:bg-[#B89B72] disabled:opacity-60 sm:w-auto"
   >
                 {submitting ? "Sending\u2026" : "Send Enquiry"} <ArrowRight className="h-3.5 w-3.5" />
               </motion.button>

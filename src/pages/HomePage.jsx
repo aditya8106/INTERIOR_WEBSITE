@@ -86,7 +86,7 @@ function HomePage() {
       <section
     ref={heroSectionRef}
     onMouseMove={handleHeroMouseMove}
-    className="relative flex min-h-[92vh] w-full items-end overflow-hidden bg-[#1D1B18] text-white"
+    className="relative flex min-h-[82svh] w-full items-end overflow-hidden bg-[#1D1B18] text-white sm:min-h-[88svh] lg:min-h-[92vh]"
   >
         <div
     ref={heroBgRef}
@@ -105,17 +105,17 @@ function HomePage() {
         </div>
 
         <div
-    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/78 via-black/24 to-black/45"
+    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/82 via-black/26 to-black/48"
     aria-hidden="true"
   />
 
-        <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5 pb-12 pt-32 md:px-10 md:pb-16 lg:px-14">
+        <div className="relative z-10 mx-auto w-full max-w-[1440px] px-4 pb-10 pt-28 sm:px-6 md:px-10 md:pb-16 md:pt-32 lg:px-14">
           <div className="max-w-3xl">
             <motion.p
     initial={{ opacity: 0, y: 12 }}
     animate={{ opacity: 1, y: 0 }}
     transition={{ duration: 0.6, delay: 0.15 }}
-    className="text-xs tracking-[0.2em] text-[#DEC8A8]"
+    className="text-[11px] tracking-[0.2em] text-[#DEC8A8] sm:text-xs"
   >
               Dubai · Singapore · Milan
             </motion.p>
@@ -124,7 +124,7 @@ function HomePage() {
     initial={{ opacity: 0, y: 22 }}
     animate={{ opacity: 1, y: 0 }}
     transition={{ duration: 0.85, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
-    className="mt-3 font-display text-[clamp(2.8rem,6vw,5.2rem)] font-normal leading-[1.02] tracking-[-0.015em] text-white"
+    className="mt-2.5 font-display text-[clamp(2.45rem,6vw,5.2rem)] font-normal leading-[1.03] tracking-[-0.015em] text-white sm:mt-3"
   >
               Spaces Designed Around You.
             </motion.h1>
@@ -133,17 +133,17 @@ function HomePage() {
     initial={{ opacity: 0, y: 14 }}
     animate={{ opacity: 1, y: 0 }}
     transition={{ duration: 0.75, delay: 0.42 }}
-    className="mt-8 flex flex-wrap items-center gap-3.5"
+    className="mt-6 grid grid-cols-1 gap-2.5 sm:mt-8 sm:flex sm:flex-wrap sm:items-center sm:gap-3.5"
   >
               <a
     href="#explore-categories"
-    className="inline-flex items-center gap-2 bg-white px-6 py-3.5 text-xs font-medium tracking-[0.1em] text-[#202020] transition-colors hover:bg-[#B89B72] hover:text-white"
+    className="inline-flex min-h-[46px] items-center justify-center gap-2 bg-white px-6 py-3 text-xs font-medium tracking-[0.1em] text-[#202020] transition-colors hover:bg-[#B89B72] hover:text-white"
   >
                 Explore Categories <ArrowRight className="h-3.5 w-3.5" />
               </a>
               <a
     href="#packages"
-    className="inline-flex items-center gap-2 border border-white/65 bg-white/10 px-6 py-3.5 text-xs font-medium tracking-[0.1em] text-white backdrop-blur-sm transition-colors hover:border-white hover:bg-white hover:text-[#202020]"
+    className="inline-flex min-h-[46px] items-center justify-center gap-2 border border-white/65 bg-white/10 px-6 py-3 text-xs font-medium tracking-[0.1em] text-white backdrop-blur-sm transition-colors hover:border-white hover:bg-white hover:text-[#202020]"
   >
                 Build Package
               </a>
@@ -253,7 +253,7 @@ function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 lg:grid-cols-4">
             {services.map((svc, idx) => <motion.article
     key={svc.id}
     initial={{ opacity: 0, y: 16 }}
@@ -271,18 +271,18 @@ function HomePage() {
     className="transition-transform duration-700 group-hover:scale-[1.09]"
   />
                 </Link>
-                <div className="flex flex-1 flex-col justify-between p-4">
+                <div className="flex flex-1 flex-col justify-between p-2.5 sm:p-4">
                   <div>
                     <span className="text-[11px] tabular-nums text-[#B89B72]">
                       {String(idx + 1).padStart(2, "0")}.
                     </span>
-                    <h3 className="mt-1 font-display text-xl font-normal text-[#202020] transition-colors group-hover:text-[#947851]">
+                    <h3 className="mt-1 font-display text-lg font-normal leading-snug text-[#202020] transition-colors group-hover:text-[#947851] sm:text-xl">
                       {svc.title}
                     </h3>
                   </div>
                   <Link
     to={`/contact?service=${encodeURIComponent(svc.title)}`}
-    className="mt-3 inline-flex items-center gap-1 text-[11px] text-[#777777] transition-colors hover:text-[#B89B72]"
+    className="mt-2.5 inline-flex items-center gap-1 text-[11px] text-[#777777] transition-colors hover:text-[#B89B72] sm:mt-3"
   >
                     Enquire <ArrowRight className="h-3 w-3" />
                   </Link>
@@ -366,34 +366,34 @@ function HomePage() {
     /* Final CTA */
   }
       <section className="relative overflow-hidden bg-[#1D1B18] text-white">
-        <ParallaxFrame distance={30} className="min-h-[46vh] w-full">
+        <ParallaxFrame distance={30} className="min-h-[38svh] w-full sm:min-h-[46vh]">
           <img
     src={CTA_IMG}
     alt="Minimalist ivory master bedroom"
     loading="lazy"
     referrerPolicy="no-referrer"
-    className="h-full min-h-[46vh] w-full object-cover"
+    className="h-full min-h-[38svh] w-full object-cover sm:min-h-[46vh]"
   />
         </ParallaxFrame>
         <div
     aria-hidden="true"
-    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/78 via-black/48 to-black/38"
+    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/48 to-black/38"
   />
-        <div className="absolute inset-0 flex items-center justify-center px-6 text-center">
-          <div>
-            <h2 className="font-display text-[clamp(2.2rem,4.6vw,3.9rem)] font-normal text-white">
+        <div className="absolute inset-0 flex items-center justify-center px-5 text-center">
+          <div className="w-full max-w-2xl">
+            <h2 className="font-display text-[clamp(2rem,4.6vw,3.9rem)] font-normal leading-tight text-white">
               Let’s Create Something Extraordinary.
             </h2>
-            <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <div className="mt-6 grid grid-cols-1 gap-2.5 sm:flex sm:flex-wrap sm:justify-center sm:gap-3">
               <Link
     to="/contact"
-    className="inline-flex items-center gap-2 bg-white px-7 py-3.5 text-xs font-medium tracking-[0.12em] text-[#202020] hover:bg-[#B89B72] hover:text-white"
+    className="inline-flex min-h-[46px] items-center justify-center gap-2 bg-white px-7 py-3 text-xs font-medium tracking-[0.12em] text-[#202020] hover:bg-[#B89B72] hover:text-white"
   >
                 Start Your Project <ArrowRight className="h-3.5 w-3.5" />
               </Link>
               <Link
     to="/packages"
-    className="inline-flex items-center gap-2 border border-white/65 px-7 py-3.5 text-xs font-medium tracking-[0.12em] text-white hover:bg-white hover:text-[#202020]"
+    className="inline-flex min-h-[46px] items-center justify-center gap-2 border border-white/65 px-7 py-3 text-xs font-medium tracking-[0.12em] text-white hover:bg-white hover:text-[#202020]"
   >
                 View Packages
               </Link>

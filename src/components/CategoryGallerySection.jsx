@@ -39,14 +39,25 @@ function CategoryTile({ cat, index, total, className = "", imageClassName = "", 
           }`}
         />
 
-        {/* Clean image at rest; deep warm architectural scrim on hover */}
+        {/* Mobile touch-only label (hidden on md+ so desktop stays 100% image-only at rest) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[#181613]/0 transition-colors duration-400 group-hover:bg-[#181613]/62"
+          className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-black/72 via-black/22 to-transparent p-2.5 md:hidden"
+        >
+          <span className={`font-display font-normal leading-tight text-white ${compact ? "text-base" : "text-lg"}`}>
+            {cat.name}
+          </span>
+          <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#DEC8A8]" />
+        </div>
+
+        {/* Clean image at rest on desktop; deep warm architectural scrim on hover */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 hidden bg-[#181613]/0 transition-colors duration-400 group-hover:bg-[#181613]/62 md:block"
         />
 
-        {/* Category title + index strictly on hover */}
-        <div className={`pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center opacity-0 transition-opacity duration-350 group-hover:opacity-100 group-focus-visible:opacity-100 ${compact ? "p-2.5" : "p-4"}`}>
+        {/* Category title + index strictly on hover (desktop) */}
+        <div className={`pointer-events-none absolute inset-0 hidden flex-col items-center justify-center text-center opacity-0 transition-opacity duration-350 group-hover:opacity-100 group-focus-visible:opacity-100 md:flex ${compact ? "p-2.5" : "p-4"}`}>
           <span className="translate-y-2 text-[10px] tabular-nums tracking-[0.22em] text-[#DEC8A8] transition-transform duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-y-0">
             {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
           </span>

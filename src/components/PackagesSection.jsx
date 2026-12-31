@@ -29,7 +29,7 @@ function PackagesSection({ compact = false }) {
         {
     /* Compact Header Row */
   }
-        <div className="flex flex-col items-start justify-between gap-4 border-b border-[#E3E0D8] pb-6 md:flex-row md:items-end">
+        <div className="flex flex-col items-start justify-between gap-4 border-b border-[#E3E0D8] pb-5 sm:pb-6 md:flex-row md:items-end">
           <div>
             <p className="text-[11px] tracking-[0.18em] text-[#947851]">Home Packages</p>
             <h2 className="mt-1 font-display text-3xl font-normal text-[#202020] md:text-4xl">
@@ -37,17 +37,15 @@ function PackagesSection({ compact = false }) {
             </h2>
           </div>
 
-          {
-    /* Animated Finish Tier Selector */
-  }
-          <div className="flex items-center gap-1 border border-[#DDD8CE] bg-white p-1">
+          {/* Animated Finish Tier Selector */}
+          <div className="flex w-full items-center gap-1 border border-[#DDD8CE] bg-white p-1 sm:w-auto">
             {Object.keys(FINISH_MULTIPLIERS).map((tier) => {
     const active = finishTier === tier;
     return <button
       key={tier}
       type="button"
       onClick={() => setFinishTier(tier)}
-      className={`relative px-3.5 py-1.5 text-[11px] font-medium tracking-[0.06em] transition-colors ${active ? "text-white" : "text-[#5E5E5E] hover:text-[#202020]"}`}
+      className={`relative min-h-[38px] flex-1 px-3 py-1.5 text-[11px] font-medium tracking-[0.06em] transition-colors sm:min-h-0 sm:flex-none sm:px-3.5 ${active ? "text-white" : "text-[#5E5E5E] hover:text-[#202020]"}`}
     >
                   {active && <motion.span
       layoutId="finish-tier-bg"
@@ -60,10 +58,8 @@ function PackagesSection({ compact = false }) {
           </div>
         </div>
 
-        {
-    /* Animated BHK Selector Tabs */
-  }
-        <div className="mt-6 flex flex-wrap gap-2">
+        {/* Animated BHK Selector Tabs (swipeable row on mobile, wrapping grid on tablet+) */}
+        <div className="no-scrollbar mt-5 flex gap-2 overflow-x-auto pb-1 sm:mt-6 sm:flex-wrap sm:overflow-visible sm:pb-0">
           {HOME_PACKAGES.map((pkg, idx) => {
     const active = idx === activeIdx;
     return <motion.button
@@ -72,20 +68,18 @@ function PackagesSection({ compact = false }) {
       whileHover={{ y: -2 }}
       whileTap={{ scale: 0.97 }}
       onClick={() => setActiveIdx(idx)}
-      className={`relative border px-5 py-3 text-left transition-colors ${active ? "border-[#202020] bg-[#202020] text-white" : "border-[#DDD8CE] bg-white text-[#202020] hover:border-[#B89B72]"}`}
+      className={`relative shrink-0 border px-4 py-2.5 text-left transition-colors sm:px-5 sm:py-3 ${active ? "border-[#202020] bg-[#202020] text-white" : "border-[#DDD8CE] bg-white text-[#202020] hover:border-[#B89B72]"}`}
     >
-                <span className="block font-display text-xl leading-none">{pkg.code}</span>
-                <span className={`mt-1 block text-[10px] tabular-nums ${active ? "text-[#DEC8A8]" : "text-[#777777]"}`}>
+                <span className="block whitespace-nowrap font-display text-lg leading-none sm:text-xl">{pkg.code}</span>
+                <span className={`mt-1 block whitespace-nowrap text-[10px] tabular-nums ${active ? "text-[#DEC8A8]" : "text-[#777777]"}`}>
                   {pkg.areaRange}
                 </span>
               </motion.button>;
   })}
         </div>
 
-        {
-    /* Heavily Animated 3D Active Package Card */
-  }
-        <div className="mt-8" style={{ perspective: 1400 }}>
+        {/* Heavily Animated 3D Active Package Card */}
+        <div className="mt-6 sm:mt-8" style={{ perspective: 1400 }}>
           <AnimatePresence mode="wait">
             <motion.div
     key={`${activePkg.id}-${finishTier}`}
@@ -103,7 +97,7 @@ function PackagesSection({ compact = false }) {
       my.set(0);
     }}
     style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-    className="classic-frame grid grid-cols-1 border border-[#DEDAD1] bg-white p-2 shadow-[0_24px_60px_-30px_rgba(32,32,32,0.18)] lg:grid-cols-12"
+    className="classic-frame grid grid-cols-1 border border-[#DEDAD1] bg-white p-1.5 shadow-[0_24px_60px_-30px_rgba(32,32,32,0.18)] sm:p-2 lg:grid-cols-12"
   >
               <div className="relative overflow-hidden lg:col-span-6">
                 <EditorialImage
@@ -112,15 +106,15 @@ function PackagesSection({ compact = false }) {
     containerClassName="aspect-[16/10] h-full w-full lg:aspect-auto lg:min-h-[340px]"
     className="transition-transform duration-700 hover:scale-105"
   />
-                <div className="pointer-events-none absolute left-5 top-5 bg-white/92 px-3.5 py-1.5 text-[11px] font-medium tracking-[0.12em] text-[#202020] backdrop-blur-sm">
+                <div className="pointer-events-none absolute left-3 top-3 bg-white/92 px-3 py-1 text-[10px] font-medium tracking-[0.12em] text-[#202020] backdrop-blur-sm sm:left-5 sm:top-5 sm:px-3.5 sm:py-1.5 sm:text-[11px]">
                   {activePkg.code} · {activePkg.timeline}
                 </div>
               </div>
 
-              <div className="flex flex-col justify-between p-7 md:p-10 lg:col-span-6">
+              <div className="flex flex-col justify-between p-4 sm:p-7 md:p-10 lg:col-span-6">
                 <div>
-                  <div className="flex flex-wrap items-baseline justify-between gap-4">
-                    <h3 className="font-display text-4xl font-normal text-[#202020]">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 sm:gap-4">
+                    <h3 className="font-display text-3xl font-normal text-[#202020] sm:text-4xl">
                       {activePkg.name}
                     </h3>
                     <motion.p
@@ -133,23 +127,23 @@ function PackagesSection({ compact = false }) {
                     </motion.p>
                   </div>
 
-                  <p className="mt-2 text-xs text-[#777777]">
+                  <p className="mt-1.5 text-xs text-[#777777] sm:mt-2">
                     {activePkg.areaRange} · {finishTier} Finish · {activePkg.timeline} Delivery
                   </p>
 
-                  <div className="mt-6 grid grid-cols-2 gap-x-6 gap-y-2.5 border-t border-[#EAEAEA] pt-5 text-xs text-[#202020]">
+                  <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-[#EAEAEA] pt-4 text-xs text-[#202020] sm:mt-6 sm:gap-x-6 sm:gap-y-2.5 sm:pt-5">
                     {activePkg.includedAreas.map((area) => <span key={area} className="flex items-center gap-2">
-                        <span className="h-1 w-1 rounded-full bg-[#B89B72]" aria-hidden="true" />
+                        <span className="h-1 w-1 shrink-0 rounded-full bg-[#B89B72]" aria-hidden="true" />
                         {area}
                       </span>)}
                   </div>
 
-                  <div className="mt-5 flex flex-wrap gap-x-5 gap-y-1.5 text-[11px] text-[#5E5E5E]">
+                  <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] text-[#5E5E5E] sm:mt-5 sm:gap-x-5">
                     {activePkg.highlights.map((h) => <span key={h}>✓ {h}</span>)}
                   </div>
                 </div>
 
-                <div className="mt-8 flex flex-wrap items-center gap-3">
+                <div className="mt-6 grid grid-cols-1 gap-2.5 sm:mt-8 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
                   <motion.button
     type="button"
     whileTap={{ scale: 0.96 }}
@@ -161,7 +155,7 @@ function PackagesSection({ compact = false }) {
       price: computedPkgPrice,
       image: activePkg.image
     })}
-    className="inline-flex items-center gap-2 bg-[#202020] px-6 py-3.5 text-xs font-medium tracking-[0.1em] text-white transition-colors hover:bg-[#B89B72]"
+    className="inline-flex min-h-[46px] items-center justify-center gap-2 bg-[#202020] px-6 py-3.5 text-xs font-medium tracking-[0.1em] text-white transition-colors hover:bg-[#B89B72]"
   >
                     {isPkgInCart ? <>
                         <Check className="h-3.5 w-3.5" /> Added to Cart
@@ -172,7 +166,7 @@ function PackagesSection({ compact = false }) {
                   <button
     type="button"
     onClick={openCart}
-    className="inline-flex items-center gap-2 border border-[#D8D4CC] px-5 py-3.5 text-xs font-medium tracking-[0.08em] text-[#202020] transition-colors hover:border-[#202020]"
+    className="inline-flex min-h-[46px] items-center justify-center gap-2 border border-[#D8D4CC] px-5 py-3.5 text-xs font-medium tracking-[0.08em] text-[#202020] transition-colors hover:border-[#202020]"
   >
                     <ShoppingBag className="h-3.5 w-3.5" /> View Cart
                   </button>
@@ -182,11 +176,9 @@ function PackagesSection({ compact = false }) {
           </AnimatePresence>
         </div>
 
-        {
-    /* Add Individual Areas to Cart */
-  }
+        {/* Add Individual Areas to Cart */}
         <div className="mt-10">
-          <div className="mb-4 flex items-baseline justify-between">
+          <div className="mb-4 flex flex-col items-start justify-between gap-1 sm:flex-row sm:items-baseline">
             <h3 className="font-display text-2xl font-normal text-[#202020]">
               Add Individual Areas
             </h3>
@@ -195,7 +187,7 @@ function PackagesSection({ compact = false }) {
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4 xl:grid-cols-6">
             {AREA_ADDONS.map((area, idx) => {
     const adjusted = Math.round(area.price * multiplier / 100) * 100;
     const inCart = items.find((i) => i.id === `${area.id}-${finishTier}`);
@@ -229,8 +221,8 @@ function PackagesSection({ compact = false }) {
                         ×{inCart.quantity}
                       </span>}
                   </div>
-                  <div className="flex flex-1 flex-col justify-between p-3">
-                    <span className="text-xs font-medium text-[#202020]">{area.name}</span>
+                  <div className="flex flex-1 flex-col justify-between p-2.5 sm:p-3">
+                    <span className="text-xs font-medium leading-snug text-[#202020]">{area.name}</span>
                     <div className="mt-2 flex items-center justify-between text-[11px]">
                       <span className="tabular-nums text-[#777777]">
                         ${adjusted.toLocaleString()}

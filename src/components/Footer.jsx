@@ -3,24 +3,22 @@ import { ArrowUpRight } from "lucide-react";
 function Footer() {
   const year = (/* @__PURE__ */ new Date()).getFullYear();
   return <footer className="border-t border-[#EAEAEA] bg-[#F8F7F4] text-[#202020]">
-      <div className="mx-auto max-w-[1440px] px-6 py-20 md:px-12 lg:px-16 lg:py-24">
-        <div className="grid grid-cols-1 gap-14 md:grid-cols-2 lg:grid-cols-12">
-          {
-    /* Studio summary */
-  }
-          <div className="lg:col-span-4">
+      <div className="mx-auto max-w-[1440px] px-4 pt-12 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:px-6 md:px-12 md:py-20 lg:px-16 lg:py-24">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:gap-12 lg:grid-cols-12 lg:gap-14">
+          {/* Studio summary */}
+          <div className="col-span-2 lg:col-span-4">
             <Link
     to="/"
     className="font-display text-3xl font-medium tracking-[0.05em] text-[#202020]"
   >
               Atelier Verre
             </Link>
-            <p className="mt-5 max-w-sm text-sm leading-relaxed text-[#5E5E5E]">
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#5E5E5E] md:mt-5">
               An international luxury interior design studio creating serene residential
               sanctuaries, private villas, and refined commercial architecture across Dubai,
               Singapore, and Milan.
             </p>
-            <div className="mt-7 flex items-center gap-6 text-xs tracking-[0.05em] text-[#5E5E5E]">
+            <div className="mt-5 flex flex-wrap items-center gap-5 text-xs tracking-[0.05em] text-[#5E5E5E] md:mt-7 md:gap-6">
               <a
     href="https://instagram.com"
     target="_blank"
@@ -48,12 +46,10 @@ function Footer() {
             </div>
           </div>
 
-          {
-    /* Navigation */
-  }
-          <div className="lg:col-span-2">
+          {/* Navigation */}
+          <div className="col-span-1 lg:col-span-2">
             <h3 className="text-xs font-medium tracking-[0.12em] text-[#777777]">Studio</h3>
-            <ul className="mt-5 space-y-3 text-sm text-[#202020]">
+            <ul className="mt-4 space-y-2.5 text-sm text-[#202020] md:mt-5 md:space-y-3">
               <li>
                 <Link to="/" className="transition-colors hover:text-[#B89B72]">
                   Home
@@ -82,46 +78,42 @@ function Footer() {
             </ul>
           </div>
 
-          {
-    /* Services */
-  }
-          <div className="lg:col-span-3">
+          {/* Services */}
+          <div className="col-span-1 lg:col-span-3">
             <h3 className="text-xs font-medium tracking-[0.12em] text-[#777777]">Disciplines</h3>
-            <ul className="mt-5 space-y-3 text-sm text-[#202020]">
+            <ul className="mt-4 space-y-2.5 text-sm text-[#202020] md:mt-5 md:space-y-3">
               <li>
                 <Link to="/services" className="transition-colors hover:text-[#B89B72]">
-                  Residential Interior Design
+                  Residential Design
                 </Link>
               </li>
               <li>
                 <Link to="/services" className="transition-colors hover:text-[#B89B72]">
-                  Commercial & Hospitality
+                  Commercial &amp; Hospitality
                 </Link>
               </li>
               <li>
                 <Link to="/services" className="transition-colors hover:text-[#B89B72]">
-                  Space Planning & 3D Studies
+                  Space Planning &amp; 3D
                 </Link>
               </li>
               <li>
                 <Link to="/services" className="transition-colors hover:text-[#B89B72]">
-                  Turnkey Interior Solutions
+                  Turnkey Solutions
                 </Link>
               </li>
               <li>
                 <Link to="/services" className="transition-colors hover:text-[#B89B72]">
-                  Lighting & Bespoke Furniture
+                  Lighting &amp; Furniture
                 </Link>
               </li>
             </ul>
           </div>
 
-          {
-    /* Contact */
-  }
-          <div className="lg:col-span-3">
+          {/* Contact */}
+          <div className="col-span-2 lg:col-span-3">
             <h3 className="text-xs font-medium tracking-[0.12em] text-[#777777]">Private Enquiries</h3>
-            <div className="mt-5 space-y-3 text-sm text-[#202020]">
+            <div className="mt-4 space-y-2.5 text-sm text-[#202020] md:mt-5 md:space-y-3">
               <p>
                 <a
     href="mailto:studio@atelierverre.com"
@@ -131,7 +123,7 @@ function Footer() {
                 </a>
               </p>
               <p className="tabular-nums text-[#5E5E5E]">+971 4 512 8840</p>
-              <p className="pt-2 text-xs leading-relaxed text-[#5E5E5E]">
+              <p className="pt-1 text-xs leading-relaxed text-[#5E5E5E] md:pt-2">
                 Gate Village 04, Level 3, DIFC, Dubai
                 <br />
                 28 Nassim Road, Singapore · Via Solferino 18, Milan
@@ -140,7 +132,7 @@ function Footer() {
           </div>
         </div>
 
-        <div className="mt-16 flex flex-col items-start justify-between gap-4 border-t border-[#E3E0D8] pt-8 text-xs text-[#777777] sm:flex-row sm:items-center">
+        <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-[#E3E0D8] pt-6 text-xs text-[#777777] sm:flex-row sm:items-center md:mt-16 md:gap-4 md:pt-8">
           <p className="tabular-nums">© {year} Atelier Verre Interior Architecture. All rights reserved.</p>
           <div className="flex items-center gap-6">
             <Link to="/contact" className="transition-colors hover:text-[#202020]">

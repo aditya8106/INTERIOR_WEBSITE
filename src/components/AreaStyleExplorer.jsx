@@ -205,8 +205,8 @@ function AreaStyleExplorer() {
           </p>
         </div>
 
-        {/* Sleek Animated Area Selector Grid */}
-        <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-5 lg:grid-cols-10">
+        {/* Sleek Animated Area Selector Strip (swipeable single row on mobile, 10-col grid on desktop) */}
+        <div className="no-scrollbar mt-5 flex gap-2 overflow-x-auto pb-1 sm:mt-6 sm:grid sm:grid-cols-5 sm:overflow-visible sm:pb-0 lg:grid-cols-10">
           {ROOM_AREAS.map((area) => {
             const active = area.id === selectedAreaId;
             return (
@@ -219,7 +219,7 @@ function AreaStyleExplorer() {
                   setSelectedAreaId(area.id);
                   setLightboxIdx(null);
                 }}
-                className={`relative whitespace-nowrap border px-2 py-2.5 text-center text-[11px] font-medium transition-colors ${
+                className={`relative min-h-[40px] shrink-0 whitespace-nowrap border px-3.5 py-2 text-center text-[11px] font-medium transition-colors sm:px-2 sm:py-2.5 ${
                   active
                     ? "border-[#202020] text-white"
                     : "border-[#DEDAD1] bg-white text-[#5E5E5E] hover:border-[#B89B72] hover:text-[#202020]"
