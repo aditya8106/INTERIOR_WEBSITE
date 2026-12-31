@@ -1,0 +1,70 @@
+async function request(url, options = {}, token) {
+  const headers = {
+    "Content-Type": "application/json",
+    ...options.headers || {}
+  };
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  const res = await fetch(url, { ...options, headers });
+  const payload = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(payload?.error || `Request failed (${res.status})`);
+  }
+  return payload;
+}
+const api = {
+  // Public queries
+  getProjects: (category, featured) => {
+    const params = new URLSearchParams();
+    if (category && category !== "All") params.set("category", category);
+    if (featured) params.set("featured", "true");
+    const qs = params.toString();
+    return request(`/api/projects${qs ? `?${qs}` : ""}`).then((r) => r.data);
+  },
+  getProjectBySlug: (slug) => request(`/api/projects/${encodeURIComponent(slug)}`).then((r) => r.data),
+  getServices: () => request("/api/services").then((r) => r.data),
+  getTestimonials: () => request("/api/testimonials").then((r) => r.data),
+  getBlogPosts: () => request("/api/blog").then((r) => r.data),
+  getBlogPostBySlug: (slug) => request(`/api/blog/${encodeURIComponent(slug)}`).then((r) => r.data),
+  submitEnquiry: (body) => request("/api/enquiries", {
+    method: "POST",
+    body: JSON.stringify(body)
+  }),
+  // Auth
+  getAuthStatus: () => request("/api/auth/status"),
+  setupAdmin: (email, password) => request("/api/auth/setup", {
+    method: "POST",
+    body: JSON.stringify({ email, password })
+  }),
+  loginAdmin: (email, password) => request("/api/auth/login", {
+    method: "POST",
+    body: JSON.stringify({ email, password })
+  }),
+  logoutAdmin: (token) => request("/api/auth/logout", { method: "POST" }, token),
+  getMe: (token) => request("/api/auth/me", {}, token),
+  // Admin CRUD
+  uploadMedia: (dataUrl, fileName, token) => request("/api/upload", { method: "POST", body: JSON.stringify({ dataUrl, fileName }) }, token),
+  getAdminProjects: (token) => request("/api/admin/projects", {}, token).then((r) => r.data),
+  createProject: (body, token) => request("/api/projects", { method: "POST", body: JSON.stringify(body) }, token).then((r) => r.data),
+  updateProject: (id, body, token) => request(`/api/projects/${id}`, { method: "PUT", body: JSON.stringify(body) }, token).then((r) => r.data),
+  deleteProject: (id, token) => request(`/api/projects/${id}`, { method: "DELETE" }, token),
+  getAdminServices: (token) => request("/api/admin/services", {}, token).then((r) => r.data),
+  createService: (body, token) => request("/api/services", { method: "POST", body: JSON.stringify(body) }, token).then((r) => r.data),
+  updateService: (id, body, token) => request(`/api/services/${id}`, { method: "PUT", body: JSON.stringify(body) }, token).then((r) => r.data),
+  deleteService: (id, token) => request(`/api/services/${id}`, { method: "DELETE" }, token),
+  getAdminTestimonials: (token) => request("/api/admin/testimonials", {}, token).then((r) => r.data),
+  createTestimonial: (body, token) => request("/api/testimonials", { method: "POST", body: JSON.stringify(body) }, token).then((r) => r.data),
+  updateTestimonial: (id, body, token) => request(`/api/testimonials/${id}`, { method: "PUT", body: JSON.stringify(body) }, token).then((r) => r.data),
+  deleteTestimonial: (id, token) => request(`/api/testimonials/${id}`, { method: "DELETE" }, token),
+  getAdminBlog: (token) => request("/api/admin/blog", {}, token).then((r) => r.data),
+  createBlog: (body, token) => request("/api/blog", { method: "POST", body: JSON.stringify(body) }, token).then((r) => r.data),
+  updateBlog: (id, body, token) => request(`/api/blog/${id}`, { method: "PUT", body: JSON.stringify(body) }, token).then((r) => r.data),
+  deleteBlog: (id, token) => request(`/api/blog/${id}`, { method: "DELETE" }, token),
+  getEnquiries: (token) => request("/api/enquiries", {}, token).then((r) => r.data),
+  updateEnquiryStatus: (id, status, token) => request(`/api/enquiries/${id}`, { method: "PUT", body: JSON.stringify({ status }) }, token).then((r) => r.data),
+  deleteEnquiry: (id, token) => request(`/api/enquiries/${id}`, { method: "DELETE" }, token)
+};
+export {
+  api
+};
