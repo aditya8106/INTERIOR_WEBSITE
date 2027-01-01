@@ -7,6 +7,7 @@
     "dev": "node server/server.js",
     "build": "vite build",
     "start": "node server/server.js",
+    "start:api": "API_ONLY=true node server/server.js",
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "node --check server/server.js && node --check api/index.js && node --check server/auth.js && node --check server/seedData.js && node --check server/store.js && node --check server/validation.js"

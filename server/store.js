@@ -22,6 +22,29 @@ function ensureDirs() {
     console.warn("Storage directory init warning:", err.message);
   }
 }
+function mergeWithSeed(seedItems, dbItems, keyFn) {
+  const safeDb = Array.isArray(dbItems) ? dbItems : [];
+  const dbKeys = new Set(safeDb.map(keyFn).filter(Boolean));
+  const remainingSeeds = structuredClone(seedItems).filter((item) => !dbKeys.has(keyFn(item)));
+  return [...remainingSeeds, ...safeDb];
+}
+function normalizeProject(project) {
+  const images = Array.isArray(project?.images)
+    ? [...project.images].sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0))
+    : [];
+  return { ...project, images };
+}
+function filterAndSortProjects(items, options) {
+  let result = [...items];
+  if (!options?.includeUnpublished) result = result.filter((p) => p.published);
+  if (options?.category && options.category !== "All") result = result.filter((p) => p.category === options.category);
+  if (options?.featured) result = result.filter((p) => p.featured);
+  return result.sort((a, b) => {
+    const orderDiff = (a.display_order ?? 99) - (b.display_order ?? 99);
+    if (orderDiff !== 0) return orderDiff;
+    return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+  });
+}
 function createInitialDb() {
   return {
     adminCredential: null,
@@ -58,26 +81,30 @@ class StudioStore {
       if (fs.existsSync(DATA_FILE)) {
         const raw = fs.readFileSync(DATA_FILE, "utf-8");
         const parsed = JSON.parse(raw);
-        const loadedProjects = Array.isArray(parsed.projects) ? parsed.projects.map((p) => {
-          const seedMatch = INITIAL_PROJECTS.find((sp) => sp.slug === p.slug);
-          if (!seedMatch || !seedMatch.images) return p;
-          const currentImgs = Array.isArray(p.images) ? [...p.images] : [];
-          for (const seedImg of seedMatch.images) {
-            if (!currentImgs.some((img) => img.image_url === seedImg.image_url)) {
-              currentImgs.push({
-                ...seedImg,
-                display_order: currentImgs.length
-              });
+        const loadedProjects = mergeWithSeed(
+          INITIAL_PROJECTS,
+          Array.isArray(parsed.projects) ? parsed.projects.map((p) => {
+            const seedMatch = INITIAL_PROJECTS.find((sp) => sp.slug === p.slug);
+            if (!seedMatch || !seedMatch.images) return p;
+            const currentImgs = Array.isArray(p.images) ? [...p.images] : [];
+            for (const seedImg of seedMatch.images) {
+              if (!currentImgs.some((img) => img.image_url === seedImg.image_url)) {
+                currentImgs.push({
+                  ...seedImg,
+                  display_order: currentImgs.length
+                });
+              }
             }
-          }
-          return { ...p, images: currentImgs };
-        }) : structuredClone(INITIAL_PROJECTS);
+            return { ...p, images: currentImgs };
+          }) : [],
+          (p) => p.slug
+        );
         return {
           adminCredential: parsed.adminCredential ?? null,
           projects: loadedProjects,
-          services: Array.isArray(parsed.services) ? parsed.services : structuredClone(INITIAL_SERVICES),
-          testimonials: Array.isArray(parsed.testimonials) ? parsed.testimonials : structuredClone(INITIAL_TESTIMONIALS),
-          blogPosts: Array.isArray(parsed.blogPosts) ? parsed.blogPosts : structuredClone(INITIAL_BLOG_POSTS),
+          services: mergeWithSeed(INITIAL_SERVICES, parsed.services, (s) => s.slug),
+          testimonials: mergeWithSeed(INITIAL_TESTIMONIALS, parsed.testimonials, (t) => t.client_name?.toLowerCase()),
+          blogPosts: mergeWithSeed(INITIAL_BLOG_POSTS, parsed.blogPosts, (b) => b.slug),
           enquiries: Array.isArray(parsed.enquiries) ? parsed.enquiries : structuredClone(INITIAL_ENQUIRIES)
         };
       }
@@ -112,39 +139,46 @@ class StudioStore {
   // ---- Projects ----
   async listProjects(options) {
     if (this.supabase) {
-      let query = this.supabase.from("projects").select("*, images:project_images(id, image_url, caption, display_order)").order("display_order", { ascending: true }).order("created_at", { ascending: false });
-      if (!options?.includeUnpublished) query = query.eq("published", true);
-      if (options?.category && options.category !== "All") query = query.eq("category", options.category);
-      if (options?.featured) query = query.eq("featured", true);
-      const { data, error } = await query;
-      if (error) throw new Error("Unable to load projects from database.");
-      return (data || []).map((p) => ({
-        ...p,
-        images: (p.images || []).sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0))
-      }));
+      try {
+        const { data, error } = await this.supabase
+          .from("projects")
+          .select("*, images:project_images(id, image_url, caption, display_order)")
+          .order("display_order", { ascending: true })
+          .order("created_at", { ascending: false });
+        if (error) throw error;
+        const dbProjects = (data || []).map(normalizeProject);
+        const merged = mergeWithSeed(INITIAL_PROJECTS, dbProjects, (p) => p.slug);
+        return filterAndSortProjects(merged, options);
+      } catch (err) {
+        console.warn("Supabase projects unavailable, serving seed data:", err.message);
+        return filterAndSortProjects(structuredClone(INITIAL_PROJECTS), options);
+      }
     }
-    let items = [...this.localDb.projects];
-    if (!options?.includeUnpublished) items = items.filter((p) => p.published);
-    if (options?.category && options.category !== "All") items = items.filter((p) => p.category === options.category);
-    if (options?.featured) items = items.filter((p) => p.featured);
-    return items.sort((a, b) => (a.display_order ?? 99) - (b.display_order ?? 99));
+    return filterAndSortProjects(this.localDb.projects, options);
   }
   async getProjectBySlug(slug, includeUnpublished = false) {
     if (this.supabase) {
-      let query = this.supabase.from("projects").select("*, images:project_images(id, image_url, caption, display_order)").eq("slug", slug);
-      if (!includeUnpublished) query = query.eq("published", true);
-      const { data, error } = await query.maybeSingle();
-      if (error) throw new Error("Unable to load project details.");
-      if (!data) return null;
-      return {
-        ...data,
-        images: (data.images || []).sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0))
-      };
+      try {
+        let query = this.supabase
+          .from("projects")
+          .select("*, images:project_images(id, image_url, caption, display_order)")
+          .eq("slug", slug);
+        if (!includeUnpublished) query = query.eq("published", true);
+        const { data, error } = await query.maybeSingle();
+        if (error) throw error;
+        if (data) return normalizeProject(data);
+      } catch (err) {
+        console.warn("Supabase project lookup failed, checking seed data:", err.message);
+      }
     }
-    const found = this.localDb.projects.find(
+    const localFound = this.localDb.projects.find(
       (p) => p.slug === slug && (includeUnpublished || p.published)
     );
-    return found ? structuredClone(found) : null;
+    if (localFound) return structuredClone(localFound);
+    const seedFound = INITIAL_PROJECTS.find(
+      (p) => p.slug === slug && (includeUnpublished || p.published)
+    );
+    return seedFound ? structuredClone(seedFound) : null;
   }
   async createProject(payload) {
     if (this.supabase) {
@@ -258,11 +292,15 @@ class StudioStore {
   // ---- Services ----
   async listServices(includeUnpublished = false) {
     if (this.supabase) {
-      let query = this.supabase.from("services").select("*").order("display_order", { ascending: true });
-      if (!includeUnpublished) query = query.eq("published", true);
-      const { data, error } = await query;
-      if (error) throw new Error("Unable to load services.");
-      return data || [];
+      try {
+        const { data, error } = await this.supabase.from("services").select("*").order("display_order", { ascending: true });
+        if (error) throw error;
+        const merged = mergeWithSeed(INITIAL_SERVICES, data, (s) => s.slug);
+        return merged.filter((s) => includeUnpublished || s.published).sort((a, b) => (a.display_order ?? 99) - (b.display_order ?? 99));
+      } catch (err) {
+        console.warn("Supabase services unavailable, serving seed data:", err.message);
+        return structuredClone(INITIAL_SERVICES).filter((s) => includeUnpublished || s.published).sort((a, b) => (a.display_order ?? 99) - (b.display_order ?? 99));
+      }
     }
     return this.localDb.services.filter((s) => includeUnpublished || s.published).sort((a, b) => (a.display_order ?? 99) - (b.display_order ?? 99));
   }
@@ -306,11 +344,15 @@ class StudioStore {
   // ---- Testimonials ----
   async listTestimonials(includeUnpublished = false) {
     if (this.supabase) {
-      let query = this.supabase.from("testimonials").select("*").order("display_order", { ascending: true });
-      if (!includeUnpublished) query = query.eq("published", true);
-      const { data, error } = await query;
-      if (error) throw new Error("Unable to load testimonials.");
-      return data || [];
+      try {
+        const { data, error } = await this.supabase.from("testimonials").select("*").order("display_order", { ascending: true });
+        if (error) throw error;
+        const merged = mergeWithSeed(INITIAL_TESTIMONIALS, data, (t) => t.client_name?.toLowerCase());
+        return merged.filter((t) => includeUnpublished || t.published).sort((a, b) => (a.display_order ?? 99) - (b.display_order ?? 99));
+      } catch (err) {
+        console.warn("Supabase testimonials unavailable, serving seed data:", err.message);
+        return structuredClone(INITIAL_TESTIMONIALS).filter((t) => includeUnpublished || t.published).sort((a, b) => (a.display_order ?? 99) - (b.display_order ?? 99));
+      }
     }
     return this.localDb.testimonials.filter((t) => includeUnpublished || t.published).sort((a, b) => (a.display_order ?? 99) - (b.display_order ?? 99));
   }
@@ -354,23 +396,34 @@ class StudioStore {
   // ---- Blog Posts ----
   async listBlogPosts(includeUnpublished = false) {
     if (this.supabase) {
-      let query = this.supabase.from("blog_posts").select("*").order("created_at", { ascending: false });
-      if (!includeUnpublished) query = query.eq("published", true);
-      const { data, error } = await query;
-      if (error) throw new Error("Unable to load journal posts.");
-      return data || [];
+      try {
+        const { data, error } = await this.supabase.from("blog_posts").select("*").order("created_at", { ascending: false });
+        if (error) throw error;
+        const merged = mergeWithSeed(INITIAL_BLOG_POSTS, data, (b) => b.slug);
+        return merged.filter((b) => includeUnpublished || b.published).sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
+      } catch (err) {
+        console.warn("Supabase blog posts unavailable, serving seed data:", err.message);
+        return structuredClone(INITIAL_BLOG_POSTS).filter((b) => includeUnpublished || b.published).sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
+      }
     }
-    return this.localDb.blogPosts.filter((b) => includeUnpublished || b.published).sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+    return this.localDb.blogPosts.filter((b) => includeUnpublished || b.published).sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
   }
   async getBlogPostBySlug(slug, includeUnpublished = false) {
     if (this.supabase) {
-      let query = this.supabase.from("blog_posts").select("*").eq("slug", slug);
-      if (!includeUnpublished) query = query.eq("published", true);
-      const { data, error } = await query.maybeSingle();
-      if (error) throw new Error("Unable to load article.");
-      return data;
+      try {
+        let query = this.supabase.from("blog_posts").select("*").eq("slug", slug);
+        if (!includeUnpublished) query = query.eq("published", true);
+        const { data, error } = await query.maybeSingle();
+        if (error) throw error;
+        if (data) return data;
+      } catch (err) {
+        console.warn("Supabase blog lookup failed, checking seed data:", err.message);
+      }
     }
-    return this.localDb.blogPosts.find((b) => b.slug === slug && (includeUnpublished || b.published)) || null;
+    const localFound = this.localDb.blogPosts.find((b) => b.slug === slug && (includeUnpublished || b.published));
+    if (localFound) return structuredClone(localFound);
+    const seedFound = INITIAL_BLOG_POSTS.find((b) => b.slug === slug && (includeUnpublished || b.published));
+    return seedFound ? structuredClone(seedFound) : null;
   }
   async createBlogPost(payload) {
     if (this.supabase) {
