@@ -62,3 +62,17 @@ To switch to **Supabase**:
 ## Admin Dashboard
 
 Visit `/admin` to manage projects, multi-image galleries, services, testimonials, journal articles, and client enquiries. On first run without `ADMIN_PASSCODE` configured, create your studio admin password directly in the setup form.
+
+## Separate frontend and backend deployment
+
+The Express API can be deployed separately on Render:
+
+1. Set `FRONTEND_URL` on Render to the exact frontend origin, for example:
+   ```env
+   FRONTEND_URL=https://interiorwebsite-git-main-aditya-maruthis-projects.vercel.app
+   ```
+2. Set `VITE_API_URL` in the Vercel frontend environment to the Render API origin, for example:
+   ```env
+   VITE_API_URL=https://your-backend.onrender.com
+   ```
+3. Redeploy both applications. Additional frontend origins can be added to `CORS_ALLOWED_ORIGINS` as a comma-separated list.

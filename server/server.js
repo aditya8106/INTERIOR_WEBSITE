@@ -1,9 +1,10 @@
 import "dotenv/config";
 import express from "express";
+import cors from "cors";
 import rateLimit from "express-rate-limit";
 import path from "node:path";
 import fs from "node:fs";
-import { StudioStore } from "./server/store.js";
+import { StudioStore } from "./store.js";
 import {
   createRequireAdminMiddleware,
   getBearerToken,
@@ -13,7 +14,7 @@ import {
   safeCompareString,
   verifyLocalSession,
   verifyPassword
-} from "./server/auth.js";
+} from "./auth.js";
 import {
   blogSchema,
   enquirySchema,
@@ -24,12 +25,37 @@ import {
   setupAdminSchema,
   slugify,
   testimonialSchema
-} from "./server/validation.js";
+} from "./validation.js";
 export function createApp() {
   const app = express();
   const store = new StudioStore();
   const requireAdmin = createRequireAdminMiddleware(store.supabase);
   app.set("trust proxy", 1);
+  const configuredOrigins = [
+    process.env.FRONTEND_URL,
+    process.env.CORS_ALLOWED_ORIGINS
+  ].filter(Boolean).flatMap((value) => value.split(",")).map((value) => value.trim().replace(/\/$/, "")).filter(Boolean);
+  const allowedOrigins = new Set([
+    "https://interiorwebsite-git-main-aditya-maruthis-projects.vercel.app",
+    ...configuredOrigins
+  ]);
+  app.use(cors({
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    origin(origin, callback) {
+      if (!origin) {
+        callback(null, true);
+        return;
+      }
+      const normalizedOrigin = origin.replace(/\/$/, "");
+      if (allowedOrigins.has(normalizedOrigin) || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(normalizedOrigin)) {
+        callback(null, true);
+        return;
+      }
+      callback(new Error("Origin is not allowed by CORS."));
+    }
+  }));
   app.use((_req, res, next) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");

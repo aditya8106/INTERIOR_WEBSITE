@@ -1,3 +1,22 @@
+const API_BASE_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+
+function resolveApiUrls(value) {
+  if (typeof value === "string") {
+    return value.startsWith("/uploads/") && API_BASE_URL
+      ? `${API_BASE_URL}${value}`
+      : value;
+  }
+  if (Array.isArray(value)) {
+    return value.map(resolveApiUrls);
+  }
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, child]) => [key, resolveApiUrls(child)])
+    );
+  }
+  return value;
+}
+
 async function request(url, options = {}, token) {
   const headers = {
     "Content-Type": "application/json",
@@ -6,12 +25,12 @@ async function request(url, options = {}, token) {
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
-  const res = await fetch(url, { ...options, headers });
+  const res = await fetch(`${API_BASE_URL}${url}`, { ...options, headers });
   const payload = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error(payload?.error || `Request failed (${res.status})`);
   }
-  return payload;
+  return resolveApiUrls(payload);
 }
 const api = {
   // Public queries

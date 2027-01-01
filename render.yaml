@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: interior-website-api
+    runtime: node
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: FRONTEND_URL
+        value: https://interiorwebsite-git-main-aditya-maruthis-projects.vercel.app

@@ -11,6 +11,6 @@
       "@/*": ["./*"]
     }
   },
-  "include": ["src", "server", "server.js", "vite.config.js"],
+  "include": ["src", "server", "server/server.js", "vite.config.js"],
   "exclude": ["node_modules", "dist"]
 }
