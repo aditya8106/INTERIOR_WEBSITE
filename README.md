@@ -12,11 +12,15 @@ A full-stack luxury interior design studio website built with **React**, **TypeS
 │   ├── 003_seed.sql           # Sample luxury portfolio, services & journal seed
 │   └── README.md              # Step-by-step Supabase setup instructions
 ├── server/                    # Lightweight Express backend modules
-│   ├── auth.ts                # Scrypt password hashing, session & Supabase JWT checks
-│   ├── seedData.ts            # Initial editorial seed data
-│   ├── store.ts               # Dual-mode store (Supabase PostgreSQL OR local JSON)
-│   └── validation.ts          # Zod validation schemas & URL safety helpers
-├── server.ts                  # Express server with Vite middleware & REST APIs
+│   ├── auth.js                # Scrypt password hashing, session & Supabase JWT checks
+│   ├── seedData.js            # Initial editorial seed data
+│   ├── store.js               # Dual-mode store (Supabase PostgreSQL OR local JSON)
+│   └── validation.js          # Zod validation schemas & URL safety helpers
+├── server/
+│   ├── server.js              # Express server with Vite middleware & REST APIs
+│   ├── auth.js                # Authentication helpers
+│   ├── store.js               # Supabase/local data store
+│   └── validation.js          # API validation schemas
 └── src/
     ├── assets/images/         # Generated bespoke architectural photography
     ├── components/            # CustomCursor, ParallaxFrame, Navbar, Footer, etc.
