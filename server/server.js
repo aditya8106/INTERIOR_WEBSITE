@@ -33,29 +33,45 @@ export function createApp() {
   app.set("trust proxy", 1);
   const configuredOrigins = [
     process.env.FRONTEND_URL,
-    process.env.CORS_ALLOWED_ORIGINS
+    process.env.CORS_ALLOWED_ORIGINS,
+    process.env.APP_URL
   ].filter(Boolean).flatMap((value) => value.split(",")).map((value) => value.trim().replace(/\/$/, "")).filter(Boolean);
   const allowedOrigins = new Set([
     "https://interiorwebsite-git-main-aditya-maruthis-projects.vercel.app",
     ...configuredOrigins
   ]);
-  app.use(cors({
-    credentials: true,
-    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-    origin(origin, callback) {
-      if (!origin) {
-        callback(null, true);
-        return;
+  const apiCors = (req, res, next) => {
+    const requestHost = (req.get("x-forwarded-host") || req.get("host") || "").split(",")[0].trim().toLowerCase();
+    return cors({
+      credentials: true,
+      methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+      allowedHeaders: ["Content-Type", "Authorization"],
+      origin(origin, callback) {
+        if (!origin) {
+          callback(null, true);
+          return;
+        }
+        const normalizedOrigin = origin.replace(/\/$/, "");
+        let originHost = "";
+        try {
+          originHost = new URL(normalizedOrigin).host.toLowerCase();
+        } catch {
+          originHost = "";
+        }
+        const isSameOrigin = Boolean(requestHost && originHost && originHost === requestHost);
+        const isLocalDev = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(normalizedOrigin);
+        if (isSameOrigin || allowedOrigins.has(normalizedOrigin) || isLocalDev) {
+          callback(null, true);
+          return;
+        }
+        const corsErr = new Error("Origin is not allowed by CORS.");
+        corsErr.status = 403;
+        callback(corsErr);
       }
-      const normalizedOrigin = origin.replace(/\/$/, "");
-      if (allowedOrigins.has(normalizedOrigin) || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(normalizedOrigin)) {
-        callback(null, true);
-        return;
-      }
-      callback(new Error("Origin is not allowed by CORS."));
-    }
-  }));
+    })(req, res, next);
+  };
+  app.use("/api", apiCors);
+  app.use("/uploads", apiCors);
   app.use((_req, res, next) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
@@ -63,7 +79,10 @@ export function createApp() {
     next();
   });
   app.use(express.json({ limit: "8mb" }));
-  app.use("/uploads", express.static(store.getUploadDir(), { fallthrough: false, maxAge: "7d" }));
+  app.use("/uploads", express.static(store.getUploadDir(), { fallthrough: true, maxAge: "7d" }));
+  app.use("/uploads", (_req, res) => {
+    res.status(404).json({ error: "Uploaded file not found." });
+  });
   const apiLimiter = rateLimit({
     windowMs: 15 * 60 * 1e3,
     max: 300,
@@ -119,6 +138,14 @@ ${urls.map((u) => `  <url><loc>${u}</loc><changefreq>weekly</changefreq></url>`)
     } catch {
       res.status(500).send("");
     }
+  });
+  // Health check route for Render and uptime monitoring
+  app.get("/api/health", (_req, res) => {
+    res.json({
+      status: "ok",
+      service: "atelier-verre-api",
+      storage: store.mode
+    });
   });
   app.get("/api/auth/status", (_req, res) => {
     const envPasscode = process.env.ADMIN_PASSCODE?.trim() || "";
@@ -576,8 +603,13 @@ ${urls.map((u) => `  <url><loc>${u}</loc><changefreq>weekly</changefreq></url>`)
     res.status(404).json({ error: "API endpoint not found." });
   });
   app.use((err, _req, res, _next) => {
-    console.error("Server error:", err.message);
-    res.status(500).json({ error: "An unexpected server error occurred." });
+    const status = typeof err?.status === "number" ? err.status : 500;
+    if (status >= 500) {
+      console.error("Server error:", err.message);
+    }
+    res.status(status).json({
+      error: status === 403 ? err.message : "An unexpected server error occurred."
+    });
   });
   return app;
 }
@@ -587,8 +619,9 @@ const isVercel = Boolean(process.env.VERCEL);
 
 async function startServer() {
   const isProd = process.env.NODE_ENV === "production";
+  const isApiOnly = process.env.API_ONLY === "true";
   const port = Number(process.env.PORT) || 3e3;
-  if (!isProd) {
+  if (!isProd && !isApiOnly) {
     const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
       server: {
@@ -642,15 +675,21 @@ export class ErrorOverlay extends HTMLElement {}
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(process.cwd(), "dist");
-    app.use(express.static(distDir));
-    app.get("*", (_req, res) => {
-      const indexFile = path.join(distDir, "index.html");
-      if (fs.existsSync(indexFile)) {
+    const indexFile = path.join(distDir, "index.html");
+    if (!isApiOnly && fs.existsSync(indexFile)) {
+      app.use(express.static(distDir));
+      app.get("*", (_req, res) => {
         res.sendFile(indexFile);
-      } else {
-        res.status(404).send("Build output not found. Run npm run build first.");
-      }
-    });
+      });
+    } else {
+      app.get("/", (_req, res) => {
+        res.json({
+          status: "ok",
+          service: "atelier-verre-api",
+          message: "Backend API is running."
+        });
+      });
+    }
   }
   app.listen(port, "0.0.0.0", () => {
     console.log(`Atelier Verre server running on http://0.0.0.0:${port}`);

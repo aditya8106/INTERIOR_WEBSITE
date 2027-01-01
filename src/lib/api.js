@@ -25,7 +25,12 @@ async function request(url, options = {}, token) {
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
-  const res = await fetch(`${API_BASE_URL}${url}`, { ...options, headers });
+  let res;
+  try {
+    res = await fetch(`${API_BASE_URL}${url}`, { ...options, headers });
+  } catch {
+    throw new Error("Unable to reach the server. Please wait a moment and try again.");
+  }
   const payload = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error(payload?.error || `Request failed (${res.status})`);
