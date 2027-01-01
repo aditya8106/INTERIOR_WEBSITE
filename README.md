@@ -77,6 +77,7 @@ The Express API can be deployed separately on Render:
    ```
 2. Set `VITE_API_URL` in the Vercel frontend environment to the Render API origin, for example:
    ```env
-   VITE_API_URL=https://your-backend.onrender.com
+   VITE_API_URL=https://interior-website-c6a9.onrender.com
    ```
-3. Redeploy both applications. Additional frontend origins can be added to `CORS_ALLOWED_ORIGINS` as a comma-separated list.
+   The production client defaults to this Render URL if `VITE_API_URL` is unset.
+3. Redeploy the frontend after changing its environment. Additional frontend origins can be added to `CORS_ALLOWED_ORIGINS` as a comma-separated list.

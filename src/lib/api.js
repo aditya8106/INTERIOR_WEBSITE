@@ -1,4 +1,7 @@
-const API_BASE_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD ? "https://interior-website-c6a9.onrender.com" : "")
+).replace(/\/$/, "");
 
 function resolveApiUrls(value) {
   if (typeof value === "string") {
